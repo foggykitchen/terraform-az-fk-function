@@ -84,7 +84,7 @@ terraform-az-fk-function/
 
 ```hcl
 module "function" {
-  source = "git::https://github.com/foggykitchen/terraform-az-fk-function.git?ref=v0.2.1"
+  source = "git::https://github.com/foggykitchen/terraform-az-fk-function.git?ref=v0.2.2"
 
   name                = "fk-function-demo"
   resource_group_name = "fk-functions-rg"
@@ -105,7 +105,7 @@ module "function" {
 
 ## External ZIP deployment
 
-For a new app deployed by an external pipeline, set `deployment_managed_by_pipeline = true` and omit `zip_deploy_file`. The module ignores changes only to `app_settings["WEBSITE_RUN_FROM_PACKAGE"]`. Other settings, including Key Vault references, remain managed. [Example 04](examples/04_pipeline_managed_deploy/) demonstrates the Azure CLI workflow and compares both modes.
+For a new app deployed by an external pipeline, set `deployment_managed_by_pipeline = true` and omit `zip_deploy_file`. The module ignores changes only to `app_settings["WEBSITE_RUN_FROM_PACKAGE"]` and `app_settings["WEBSITE_ENABLE_SYNC_UPDATE_SITE"]`, which the deployment task owns. Other settings, including Key Vault references, remain managed. [Example 04](examples/04_pipeline_managed_deploy/) demonstrates the Azure CLI workflow and compares both modes.
 
 When upgrading from v0.1.0 with the default mode, the moved block maps the existing app to `azurerm_linux_function_app.this[0]`. Switching modes later changes the resource address and can replace the app. Review the plan before applying.
 
@@ -192,6 +192,8 @@ See [examples/README.md](examples/README.md) for the progressive lab sequence.
   — Understand how Functions, APIs, Event Grid and Event Hubs fit together as event-driven building blocks.
 - [Azure Data Pipelines with Terraform: From API and Blob Events to PostgreSQL](https://foggykitchen.com/2026/10/05/azure-data-pipelines-functions-event-hubs-postgresql/)
   — Trace API-driven and Blob-triggered ingestion through Functions and Event Hubs to PostgreSQL, including retry and idempotency boundaries.
+
+Package ownership contract check: `python3 tests/check-package-ownership.py`.
 
 ## License
 

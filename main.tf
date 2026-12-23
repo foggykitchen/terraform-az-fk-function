@@ -235,7 +235,12 @@ resource "azurerm_linux_function_app" "pipeline" {
   }
 
   lifecycle {
-    ignore_changes = [app_settings["WEBSITE_RUN_FROM_PACKAGE"]]
+    # AzureFunctionApp@2 owns these deployment settings. Keep all other
+    # application settings (including Key Vault references) Terraform-managed.
+    ignore_changes = [
+      app_settings["WEBSITE_RUN_FROM_PACKAGE"],
+      app_settings["WEBSITE_ENABLE_SYNC_UPDATE_SITE"],
+    ]
 
     precondition {
       condition     = var.zip_deploy_file == null
