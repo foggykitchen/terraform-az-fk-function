@@ -67,6 +67,7 @@ terraform-az-fk-function/
 │   ├── 01_public_http_function/
 │   ├── 02_internal_vnet_integration/
 │   ├── 03_managed_identity_key_vault/
+│   ├── 04_pipeline_managed_deploy/
 │   └── README.md
 ├── main.tf
 ├── inputs.tf
@@ -83,7 +84,7 @@ terraform-az-fk-function/
 
 ```hcl
 module "function" {
-  source = "git::https://github.com/foggykitchen/terraform-az-fk-function.git?ref=v0.1.0"
+  source = "git::https://github.com/foggykitchen/terraform-az-fk-function.git?ref=v0.2.0"
 
   name                = "fk-function-demo"
   resource_group_name = "fk-functions-rg"
@@ -101,6 +102,12 @@ module "function" {
 ```
 
 ---
+
+## External ZIP deployment
+
+For a new app deployed by an external pipeline, set `deployment_managed_by_pipeline = true` and omit `zip_deploy_file`. The module ignores changes only to `app_settings["WEBSITE_RUN_FROM_PACKAGE"]`. Other settings, including Key Vault references, remain managed. [Example 04](examples/04_pipeline_managed_deploy/) demonstrates the Azure CLI workflow and compares both modes.
+
+When upgrading from v0.1.0 with the default mode, the moved block maps the existing app to `azurerm_linux_function_app.this[0]`. Switching modes later changes the resource address and can replace the app. Review the plan before applying.
 
 ## Module Inputs
 
@@ -126,6 +133,7 @@ module "function" {
 | `functions_extension_version` | `string` | no | Functions host extension version |
 | `application_insights_connection_string` | `string` | no | Existing Application Insights connection string |
 | `log_analytics_workspace_id` | `string` | no | Existing workspace ID for platform diagnostics |
+| `deployment_managed_by_pipeline` | `bool` | no | External package deployment (default `false`). Requires a null `zip_deploy_file`. See [example 04](examples/04_pipeline_managed_deploy/). |
 | `zip_deploy_file` | `string` | no | Local ZIP package path |
 | `public_network_access_enabled` | `bool` | no | Whether the public endpoint is enabled |
 | `https_only` | `bool` | no | Whether HTTPS is required |
