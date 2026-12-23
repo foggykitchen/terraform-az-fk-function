@@ -14,6 +14,7 @@ These examples are part of the [FoggyKitchen.com training ecosystem](https://fog
 | 01 | **Public HTTP Function** | FoggyKitchen Storage, Linux Consumption plan, Python HTTP trigger, ZIP deployment |
 | 02 | **Internal VNet Integration** | FoggyKitchen VNet and Storage, delegated subnet, storage network rules, Elastic Premium plan |
 | 03 | **Managed Identity and Key Vault** | FoggyKitchen Storage, Managed Identity, RBAC, Key Vault references, secret-free configuration |
+| 04 | [Pipeline-managed deployment](04_pipeline_managed_deploy/) | Linux Consumption, external ZIP deployment and drift checks |
 
 ---
 

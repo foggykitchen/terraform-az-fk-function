@@ -152,6 +152,13 @@ variable "log_analytics_workspace_id" {
   default     = null
 }
 
+variable "deployment_managed_by_pipeline" {
+  description = "Let an external deployer manage the function package. Requires a null zip_deploy_file."
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
 variable "zip_deploy_file" {
   description = "Optional local ZIP package path deployed by AzureRM."
   type        = string
