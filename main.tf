@@ -277,7 +277,8 @@ resource "azapi_update_resource" "vnet_content_share" {
 }
 
 resource "azurerm_monitor_diagnostic_setting" "this" {
-  count = var.log_analytics_workspace_id == null ? 0 : 1
+  # Resource cardinality must be known even when the workspace ID is not.
+  count = (var.diagnostics_enabled != null ? var.diagnostics_enabled : var.log_analytics_workspace_id != null) ? 1 : 0
 
   name                       = "${var.name}-diagnostics"
   target_resource_id         = local.function_app.id
@@ -289,5 +290,12 @@ resource "azurerm_monitor_diagnostic_setting" "this" {
 
   enabled_metric {
     category = "AllMetrics"
+  }
+
+  lifecycle {
+    precondition {
+      condition     = try(trimspace(var.log_analytics_workspace_id) != "", false)
+      error_message = "Enabled diagnostics require a non-empty log_analytics_workspace_id."
+    }
   }
 }

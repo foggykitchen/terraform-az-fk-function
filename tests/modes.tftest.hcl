@@ -1,4 +1,9 @@
 mock_provider "azurerm" {
+  mock_resource "azurerm_linux_function_app" {
+    defaults = {
+      id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example-rg/providers/Microsoft.Web/sites/example-function"
+    }
+  }
   mock_resource "azurerm_service_plan" {
     defaults = {
       id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example-rg/providers/Microsoft.Web/serverFarms/example-plan"
@@ -68,4 +73,50 @@ run "reject_zip" {
     zip_deploy_file                = "function.zip"
   }
   expect_failures = [azurerm_linux_function_app.pipeline[0]]
+}
+
+run "diagnostics_default_disabled" {
+  command = plan
+  assert {
+    condition     = length(azurerm_monitor_diagnostic_setting.this) == 0
+    error_message = "Diagnostics must remain disabled without a workspace."
+  }
+}
+
+run "diagnostics_existing_workspace" {
+  command = plan
+  variables {
+    log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example-rg/providers/Microsoft.OperationalInsights/workspaces/example-law"
+  }
+  assert {
+    condition     = length(azurerm_monitor_diagnostic_setting.this) == 1
+    error_message = "Legacy callers with a known workspace must retain diagnostics."
+  }
+}
+
+run "diagnostics_explicit_disabled" {
+  command = plan
+  variables {
+    diagnostics_enabled        = false
+    log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example-rg/providers/Microsoft.OperationalInsights/workspaces/example-law"
+  }
+  assert {
+    condition     = length(azurerm_monitor_diagnostic_setting.this) == 0
+    error_message = "Explicit false must disable diagnostics."
+  }
+}
+
+run "reject_diagnostics_missing_workspace" {
+  command = plan
+  variables { diagnostics_enabled = true }
+  expect_failures = [azurerm_monitor_diagnostic_setting.this[0]]
+}
+
+run "reject_diagnostics_blank_workspace" {
+  command = plan
+  variables {
+    diagnostics_enabled        = true
+    log_analytics_workspace_id = "   "
+  }
+  expect_failures = [azurerm_monitor_diagnostic_setting.this[0]]
 }

@@ -84,7 +84,7 @@ terraform-az-fk-function/
 
 ```hcl
 module "function" {
-  source = "git::https://github.com/foggykitchen/terraform-az-fk-function.git?ref=v0.2.0"
+  source = "git::https://github.com/foggykitchen/terraform-az-fk-function.git?ref=v0.2.1"
 
   name                = "fk-function-demo"
   resource_group_name = "fk-functions-rg"
@@ -132,7 +132,8 @@ When upgrading from v0.1.0 with the default mode, the moved block maps the exist
 | `runtime_stack` | `object` | no | Runtime language and version |
 | `functions_extension_version` | `string` | no | Functions host extension version |
 | `application_insights_connection_string` | `string` | no | Existing Application Insights connection string |
-| `log_analytics_workspace_id` | `string` | no | Existing workspace ID for platform diagnostics |
+| `log_analytics_workspace_id` | `string` | no | Workspace ID for platform diagnostics |
+| `diagnostics_enabled` | `bool` | no | `null`: infer from workspace ID; `true`/`false`: explicitly enable/disable diagnostics |
 | `deployment_managed_by_pipeline` | `bool` | no | External package deployment (default `false`). Requires a null `zip_deploy_file`. See [example 04](examples/04_pipeline_managed_deploy/). |
 | `zip_deploy_file` | `string` | no | Local ZIP package path |
 | `public_network_access_enabled` | `bool` | no | Whether the public endpoint is enabled |
@@ -158,6 +159,24 @@ When upgrading from v0.1.0 with the default mode, the moved block maps the exist
 | `identity` | Function App identity attributes |
 | `outbound_ip_address_list` | Current outbound IP addresses |
 | `possible_outbound_ip_address_list` | Possible outbound IP addresses |
+
+---
+
+## Diagnostics with a workspace created in the same plan
+
+Set `diagnostics_enabled = true` together with
+`log_analytics_workspace_id = module.log_analytics.id` when creating the workspace
+in the same plan. The explicit flag makes the diagnostic resource count known
+before the workspace ID is available. Enabled diagnostics require a non-empty ID;
+validation of an unknown ID is deferred until apply.
+
+The default `null` retains automatic enablement for existing callers with a known
+workspace ID. Set `false` to disable diagnostics even when an ID is supplied.
+The resource address remains `azurerm_monitor_diagnostic_setting.this[0]`;
+this fix does not require state migration or staged apply.
+
+Regression checks: `tofu init -backend=false`, `tofu validate`, `tofu test`.
+The unknown-ID fixture uses a planned `terraform_data` output, not a known mock ID.
 
 ---
 
