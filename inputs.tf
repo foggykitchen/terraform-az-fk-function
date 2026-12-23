@@ -147,7 +147,7 @@ variable "application_insights_connection_string" {
 }
 
 variable "log_analytics_workspace_id" {
-  description = "Existing Log Analytics Workspace ID for platform diagnostic logs."
+  description = "Log Analytics Workspace ID for platform diagnostic logs. Set diagnostics_enabled explicitly if this ID is unknown at plan time."
   type        = string
   default     = null
 }
@@ -205,4 +205,10 @@ variable "tags" {
   description = "Common tags."
   type        = map(string)
   default     = {}
+}
+
+variable "diagnostics_enabled" {
+  description = "Explicitly enable or disable platform diagnostics. Null preserves automatic enablement for an existing workspace ID; set true when the workspace is created in the same plan."
+  type        = bool
+  default     = null
 }
